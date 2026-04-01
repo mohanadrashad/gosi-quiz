@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GOSI Quiz Challenge</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Fixed top bar -->
+  <div class="logo-row">
+    <img src="logo-white.svg" alt="GOSI" style="height:40px; display:block;">
+    <button class="lang-toggle" id="lang-btn" onclick="toggleLang()">العربية</button>
+  </div>
+
+  <!-- GOSI multi-arrow motif — bottom-right decorative element -->
+  <div class="hero-arrow" aria-hidden="true">
+    <svg viewBox="0 0 30 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <g transform="translate(13,0) scale(-1,1)">
+        <path d="M12.9999 9.6903L4.1739 18.5181C3.7023 19.0584 3.0196 19.3705 2.3022 19.3705H0.364C0.364 15.1979 4.4313 11.557 7.868 9.6932C4.4313 7.8265 0.364 4.1885 0.364 0.016H2.3022C3.0196 0.016 3.7023 0.3251 4.1739 0.8684L12.9999 9.6961V9.6903Z" fill="#00BF00" fill-opacity="0.35"/>
+      </g>
+      <g transform="translate(16,0)">
+        <path d="M12.9999 9.6903L4.1739 18.5181C3.7023 19.0584 3.0196 19.3705 2.3022 19.3705H0.364C0.364 15.1979 4.4313 11.557 7.868 9.6932C4.4313 7.8265 0.364 4.1885 0.364 0.016H2.3022C3.0196 0.016 3.7023 0.3251 4.1739 0.8684L12.9999 9.6961V9.6903Z" fill="#00BF00" fill-opacity="0.35"/>
+      </g>
+      <g transform="translate(13,23) scale(-1,1)">
+        <path d="M12.9999 9.6903L4.1739 18.5181C3.7023 19.0584 3.0196 19.3705 2.3022 19.3705H0.364C0.364 15.1979 4.4313 11.557 7.868 9.6932C4.4313 7.8265 0.364 4.1885 0.364 0.016H2.3022C3.0196 0.016 3.7023 0.3251 4.1739 0.8684L12.9999 9.6961V9.6903Z" fill="#00BF00" fill-opacity="0.18"/>
+      </g>
+      <g transform="translate(16,23)">
+        <path d="M12.9999 9.6903L4.1739 18.5181C3.7023 19.0584 3.0196 19.3705 2.3022 19.3705H0.364C0.364 15.1979 4.4313 11.557 7.868 9.6932C4.4313 7.8265 0.364 4.1885 0.364 0.016H2.3022C3.0196 0.016 3.7023 0.3251 4.1739 0.8684L12.9999 9.6961V9.6903Z" fill="#00BF00"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="page-wrap">
+
+    <!-- Title -->
+    <div class="page-title" id="page-title">Start Your<br/>Challenge</div>
+    <div class="page-subtitle" id="page-subtitle">Answer 10 questions and win a gift!</div>
+
+    <!-- Divider -->
+    <div class="section-divider"><span id="section-label">Personal Information</span></div>
+
+    <!-- Form -->
+    <div class="form-group">
+      <input type="text" id="name" placeholder="Full Name" autocomplete="off" />
+    </div>
+    <div class="form-group">
+      <input type="tel" id="phone" placeholder="Phone Number" autocomplete="off" />
+    </div>
+
+    <div id="error-msg" class="error-box"></div>
+
+    <button class="btn btn-primary" id="start-btn" onclick="startQuiz()" style="margin-top:8px; font-size:1.05rem;">
+      <!-- Start the Quiz &#10148; -->
+    </button>
+
+    <p id="pass-note" style="text-align:center; margin-top:16px; font-size:0.76rem; color:rgba(255,255,255,0.3);">
+      Pass score: 7 correct out of 10
+    </p>
+
+  </div><!-- /page-wrap -->
+
+  <!-- Fixed bottom bar -->
+  <div class="page-footer">
+    <img src="logo-white.svg" alt="GOSI" style="height:30px; display:block;">
+    <div class="footer-right">gosi.gov.sa</div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const T = {
+      en: {
+        title:    'Start Your<br/>Challenge',
+        subtitle: 'Answer 10 questions and win a gift!',
+        section:  'Personal Information',
+        namePH:   'Full Name',
+        phonePH:  'Phone Number',
+        startBtn: 'Start the Quiz &#10148;',
+        passNote: 'Pass score: 7 correct out of 10',
+        errName:  'Please enter your full name.',
+        errPhone: 'Please enter a valid phone number.',
+        errUsed:  'This phone number has already been used. Each number can only participate once.',
+        langLbl:  'العربية'
+      },
+      ar: {
+        title:    'ابدأ<br/>تحديك',
+        subtitle: 'أجب على 10 أسئلة واربح هدية!',
+        section:  'المعلومات الشخصية',
+        namePH:   'الاسم الكامل',
+        phonePH:  'رقم الجوال',
+        startBtn: 'ابدأ الاختبار &#9664;',
+        passNote: 'درجة النجاح: 7 إجابات صحيحة من 10',
+        errName:  'يرجى إدخال اسمك الكامل.',
+        errPhone: 'يرجى إدخال رقم جوال صحيح.',
+        errUsed:  'تم استخدام هذا الرقم مسبقاً. كل رقم يمكنه المشاركة مرة واحدة فقط.',
+        langLbl:  'English'
+      }
+    };
+
+    let lang = localStorage.getItem('quizLang') || 'en';
+
+    function applyLang() {
+      const t = T[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir  = lang === 'ar' ? 'rtl' : 'ltr';
+      document.getElementById('page-title').innerHTML      = t.title;
+      document.getElementById('page-subtitle').textContent = t.subtitle;
+      document.getElementById('section-label').textContent = t.section;
+      document.getElementById('name').placeholder          = t.namePH;
+      document.getElementById('phone').placeholder         = t.phonePH;
+      document.getElementById('start-btn').innerHTML       = t.startBtn;
+      document.getElementById('pass-note').textContent     = t.passNote;
+      document.getElementById('lang-btn').textContent      = t.langLbl;
+    }
+
+    function toggleLang() {
+      lang = lang === 'en' ? 'ar' : 'en';
+      localStorage.setItem('quizLang', lang);
+      applyLang();
+    }
+
+    applyLang();
+    sessionStorage.removeItem('quizSession');
+
+    const _supabase = supabase.createClient(
+      'https://rkhvvugawdkdpsqfxjdb.supabase.co',
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJraHZ2dWdhd2RrZHBzcWZ4amRiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUwMjU3MzUsImV4cCI6MjA5MDYwMTczNX0.l2yyi8u3pqef6Xnc18PYRsM0KA3e-37qW2shpKOAWA0'
+    );
+
+    async function startQuiz() {
+      const t     = T[lang];
+      const name  = document.getElementById('name').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+
+      if (!name)  { showError(t.errName);  return; }
+      if (!phone || !/^[0-9+\s\-]{7,15}$/.test(phone)) {
+        showError(t.errPhone); return;
+      }
+
+      const { data } = await _supabase
+        .from('participants')
+        .select('id')
+        .eq('phone', phone.replace(/\s/g,''))
+        .limit(1);
+      if (data && data.length > 0) { showError(t.errUsed); return; }
+
+      sessionStorage.setItem('quizSession', JSON.stringify({
+        name, phone, answers: {}, startTime: Date.now()
+      }));
+      window.location.href = 'quiz.html';
+    }
+
+    function showError(msg) {
+      const el = document.getElementById('error-msg');
+      el.textContent = msg;
+      el.style.display = 'block';
+    }
+
+    document.addEventListener('keydown', e => { if (e.key === 'Enter') startQuiz(); });
+  </script>
+</body>
+</html>

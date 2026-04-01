@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GOSI Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="dashboard-body">
+
+  <!-- ══════════════════════ LOGIN PAGE ══════════════════════ -->
+  <div class="login-overlay" id="login-overlay">
+    <!-- Decorative arrow -->
+    <div class="hero-arrow" aria-hidden="true">
+      <svg viewBox="0 0 30 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <g transform="translate(13,0) scale(-1,1)">
+          <path d="M12.9999 9.6903L4.1739 18.5181C3.7023 19.0584 3.0196 19.3705 2.3022 19.3705H0.364C0.364 15.1979 4.4313 11.557 7.868 9.6932C4.4313 7.8265 0.364 4.1885 0.364 0.016H2.3022C3.0196 0.016 3.7023 0.3251 4.1739 0.8684L12.9999 9.6961V9.6903Z" fill="#00BF00" fill-opacity="0.35"/>
+        </g>
+        <g transform="translate(16,0)">
+          <path d="M12.9999 9.6903L4.1739 18.5181C3.7023 19.0584 3.0196 19.3705 2.3022 19.3705H0.364C0.364 15.1979 4.4313 11.557 7.868 9.6932C4.4313 7.8265 0.364 4.1885 0.364 0.016H2.3022C3.0196 0.016 3.7023 0.3251 4.1739 0.8684L12.9999 9.6961V9.6903Z" fill="#00BF00" fill-opacity="0.35"/>
+        </g>
+        <g transform="translate(13,23) scale(-1,1)">
+          <path d="M12.9999 9.6903L4.1739 18.5181C3.7023 19.0584 3.0196 19.3705 2.3022 19.3705H0.364C0.364 15.1979 4.4313 11.557 7.868 9.6932C4.4313 7.8265 0.364 4.1885 0.364 0.016H2.3022C3.0196 0.016 3.7023 0.3251 4.1739 0.8684L12.9999 9.6961V9.6903Z" fill="#00BF00" fill-opacity="0.18"/>
+        </g>
+        <g transform="translate(16,23)">
+          <path d="M12.9999 9.6903L4.1739 18.5181C3.7023 19.0584 3.0196 19.3705 2.3022 19.3705H0.364C0.364 15.1979 4.4313 11.557 7.868 9.6932C4.4313 7.8265 0.364 4.1885 0.364 0.016H2.3022C3.0196 0.016 3.7023 0.3251 4.1739 0.8684L12.9999 9.6961V9.6903Z" fill="#00BF00"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="page-wrap" style="position:relative; z-index:1;">
+
+      <div class="logo-row">
+        <img src="logo-white.svg" alt="GOSI" style="height:44px; display:block;">
+      </div>
+
+      <div class="page-title">Sign In</div>
+      <div class="page-subtitle">Access your dashboard</div>
+
+      <div class="section-divider"><span>Credentials</span></div>
+
+      <div class="form-group">
+        <input type="text" id="login-user" placeholder="Username" autocomplete="off" />
+      </div>
+      <div class="form-group">
+        <input type="password" id="login-pwd" placeholder="Password"
+               onkeydown="if(event.key==='Enter') doLogin()" />
+      </div>
+      <div id="login-error" class="error-box">Incorrect username or password.</div>
+      <button class="btn btn-primary" onclick="doLogin()" style="margin-top:8px;">
+        Sign In &nbsp;&#10148;
+      </button>
+
+    </div>
+  </div>
+
+  <!-- Fixed bottom bar (login screen) -->
+  <div class="page-footer" id="login-footer">
+    <img src="logo-white.svg" alt="GOSI" style="height:30px; display:block;">
+    <div class="footer-right">gosi.gov.sa</div>
+  </div>
+
+  <!-- ══════════════════════ DASHBOARD ══════════════════════ -->
+  <div class="dash-layout" id="dashboard-content" style="display:none;">
+
+    <!-- Sidebar -->
+    <div class="dash-sidebar">
+      <div class="dash-sidebar-logo">
+        <img src="logo-white.svg" alt="GOSI" style="height:32px; display:block; margin-bottom:4px;">
+        <div style="font-size:0.6rem; color:rgba(255,255,255,0.35); line-height:1.5;">Quiz Dashboard</div>
+      </div>
+
+      <button class="sidebar-nav-item active" id="nav-results" onclick="showSection('results')">
+        <span class="nav-icon">&#128202;</span> Results
+      </button>
+      <button class="sidebar-nav-item" id="nav-users" onclick="showSection('users')">
+        <span class="nav-icon">&#128101;</span> Manage Users
+      </button>
+
+      <div class="dash-sidebar-footer">
+        <div id="sidebar-user-label" style="font-size:0.72rem; color:rgba(255,255,255,0.35); margin-bottom:10px; line-height:1.5;"></div>
+        <button class="sidebar-nav-item" onclick="doLogout()" style="color:#FF6B6B;">
+          <span class="nav-icon">&#128682;</span> Sign Out
+        </button>
+      </div>
+    </div>
+
+    <!-- Main -->
+    <div class="dash-main">
+
+      <!-- ── RESULTS SECTION ── -->
+      <div class="dash-section active" id="section-results">
+
+        <div class="dash-topbar">
+          <div>
+            <div class="dash-page-title">Participant Results</div>
+            <div class="dash-page-subtitle">Manage quiz participants and gift status</div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-ghost" onclick="exportCSV()">&#11015; Export CSV</button>
+            <button class="btn btn-ghost" id="btn-clear-all" onclick="clearAll()"
+                    style="display:none; color:#FF6B6B; border-color:rgba(255,107,107,0.3);">
+              &#128465; Clear All
+            </button>
+          </div>
+        </div>
+
+        <div class="stats-grid" id="stats-grid"></div>
+
+        <div class="controls-bar">
+          <input type="text" class="search-bar" id="search-input"
+                 placeholder="&#128269;  Search name or phone..." oninput="renderTable()" />
+        </div>
+
+        <!-- Delete selection bar -->
+        <div class="delete-bar" id="delete-bar">
+          <span id="selected-count" style="font-size:0.85rem; color:rgba(255,255,255,0.7); flex:1;"></span>
+          <button class="btn btn-ghost" onclick="clearSelection()"
+                  style="font-size:0.78rem; padding:6px 14px;">
+            &#10005; Deselect All
+          </button>
+          <button class="btn btn-ghost" onclick="deleteSelected()"
+                  style="font-size:0.78rem; padding:6px 14px; color:#FF6B6B; border-color:rgba(255,107,107,0.3);">
+            &#128465; Delete Selected
+          </button>
+        </div>
+
+        <div class="filter-pills">
+          <button class="filter-pill active" onclick="setFilter('all',this)">All</button>
+          <button class="filter-pill" onclick="setFilter('passed',this)">Passed &#9989;</button>
+          <button class="filter-pill" onclick="setFilter('failed',this)">Failed &#10060;</button>
+          <button class="filter-pill" onclick="setFilter('gift-pending',this)">Gift Pending &#127873;</button>
+          <button class="filter-pill" onclick="setFilter('gift-given',this)">Gift Given &#9989;</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th><input type="checkbox" id="select-all-chk" class="row-chk" onchange="toggleSelectAll(this.checked)" title="Select all" /></th>
+                <th>#</th><th>Name</th><th>Phone</th><th>Score</th>
+                <th>Status</th><th>Date &amp; Time</th><th>Gift</th>
+              </tr>
+            </thead>
+            <tbody id="results-tbody"></tbody>
+          </table>
+          <div id="empty-state" class="empty-state" style="display:none;">
+            <div style="font-size:2.5rem; margin-bottom:10px;">
+              <!-- Small >< arrow decoration -->
+              <svg viewBox="0 0 80 48" width="60" fill="none" xmlns="http://www.w3.org/2000/svg" style="opacity:0.2;">
+                <path d="M0 0 L22 0 L38 24 L22 48 L0 48 L16 24Z" fill="#00BF00"/>
+                <path d="M80 0 L58 0 L42 24 L58 48 L80 48 L64 24Z" fill="#00BF00"/>
+              </svg>
+            </div>
+            No participants yet.
+          </div>
+        </div>
+      </div>
+
+      <!-- ── USERS SECTION ── -->
+      <div class="dash-section" id="section-users">
+
+        <div class="dash-topbar">
+          <div>
+            <div class="dash-page-title">Manage Admins</div>
+            <div class="dash-page-subtitle">Create and manage admin accounts</div>
+          </div>
+        </div>
+
+        <div id="create-user-area" style="max-width:520px; margin-bottom:28px;">
+          <div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:1px; color:rgba(255,255,255,0.4); margin-bottom:14px;">
+            &#10133; &nbsp;Create New Admin
+          </div>
+          <div class="create-user-panel">
+            <div class="form-group">
+              <input type="text" id="new-username" placeholder="Username" autocomplete="off" />
+            </div>
+            <div class="form-group">
+              <input type="password" id="new-password" placeholder="Password (min 4 characters)" />
+            </div>
+            <div id="create-user-error" class="error-box"></div>
+            <button class="btn btn-primary" style="width:auto; padding:13px 30px;" onclick="createUser()">
+              Create Admin &nbsp;&#10148;
+            </button>
+          </div>
+        </div>
+
+        <div style="max-width:520px;">
+          <div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:1px; color:rgba(255,255,255,0.4); margin-bottom:14px;">
+            &#128101; &nbsp;Admin Accounts
+          </div>
+          <div id="users-list"></div>
+        </div>
+
+      </div>
+
+    </div><!-- /dash-main -->
+  </div><!-- /dash-layout -->
+
+  <!-- Change Password Modal -->
+  <div class="modal-bg" id="change-pwd-modal" style="display:none;">
+    <div class="modal">
+      <h3>&#128274; &nbsp;Change Password</h3>
+      <input type="hidden" id="change-pwd-username" />
+      <div class="form-group">
+        <input type="password" id="change-pwd-new" placeholder="New password" />
+      </div>
+      <div class="form-group">
+        <input type="password" id="change-pwd-confirm" placeholder="Confirm new password" />
+      </div>
+      <div id="change-pwd-error" class="error-box"></div>
+      <div class="modal-btns">
+        <button class="btn btn-secondary" onclick="closeModal('change-pwd-modal')">Cancel</button>
+        <button class="btn btn-primary" onclick="doChangePassword()">Save Password</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="questions.js"></script>
+  <script>
+    const _supabase = supabase.createClient(
+      'https://rkhvvugawdkdpsqfxjdb.supabase.co',
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJraHZ2dWdhd2RrZHBzcWZ4amRiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUwMjU3MzUsImV4cCI6MjA5MDYwMTczNX0.l2yyi8u3pqef6Xnc18PYRsM0KA3e-37qW2shpKOAWA0'
+    );
+  </script>
+  <script>
+    // ══════════════════════════════════════════
+    //  Change these credentials to your own
+    // ══════════════════════════════════════════
+    const SUPERADMIN_USERNAME    = 'superadmin';
+    const SUPERADMIN_DEFAULT_PWD = 'admin123';
+    const SUPERADMIN_PWD_KEY     = 'quizSuperadminPwd';
+    // ══════════════════════════════════════════
+
+    let currentFilter = 'all';
+    let currentUser   = null;
+
+    // ── Auth ──────────────────────────────────
+    function getSuperPwd()    { return localStorage.getItem(SUPERADMIN_PWD_KEY) || SUPERADMIN_DEFAULT_PWD; }
+    function getAdmins()      { return JSON.parse(localStorage.getItem('quizAdmins') || '[]'); }
+    function saveAdmins(list) { localStorage.setItem('quizAdmins', JSON.stringify(list)); }
+
+    function findUser(username, password) {
+      if (username === SUPERADMIN_USERNAME && password === getSuperPwd())
+        return { username: SUPERADMIN_USERNAME, role: 'superadmin' };
+      const found = getAdmins().find(a => a.username === username && a.password === password);
+      return found ? { username: found.username, role: 'admin' } : null;
+    }
+
+    function doLogin() {
+      const user = findUser(
+        document.getElementById('login-user').value.trim(),
+        document.getElementById('login-pwd').value
+      );
+      if (user) {
+        sessionStorage.setItem('dashboardUser', JSON.stringify(user));
+        currentUser = user;
+        initDashboard();
+      } else {
+        document.getElementById('login-error').style.display = 'block';
+        document.getElementById('login-pwd').value = '';
+        document.getElementById('login-pwd').focus();
+      }
+    }
+
+    function doLogout() { sessionStorage.removeItem('dashboardUser'); location.reload(); }
+
+    function initDashboard() {
+      document.getElementById('login-overlay').style.display    = 'none';
+      document.getElementById('dashboard-content').style.display = 'flex';
+      document.getElementById('login-footer').style.display      = 'none';
+
+      const roleLabel = currentUser.role === 'superadmin' ? '&#128081; Superadmin' : '&#128100; Admin';
+      document.getElementById('sidebar-user-label').innerHTML =
+        `<strong>${escHtml(currentUser.username)}</strong><br/>${roleLabel}`;
+
+      if (currentUser.role !== 'superadmin') {
+        document.getElementById('nav-users').style.display = 'none';
+      }
+      if (currentUser.role === 'superadmin') {
+        document.getElementById('btn-clear-all').style.display = 'inline-block';
+      }
+
+      renderStats(); renderTable(); renderUsersList();
+    }
+
+    // ── Section switching ──────────────────────
+    function showSection(name) {
+      document.querySelectorAll('.dash-section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.sidebar-nav-item[id^="nav-"]').forEach(b => b.classList.remove('active'));
+      document.getElementById('section-' + name).classList.add('active');
+      document.getElementById('nav-' + name).classList.add('active');
+      if (name === 'users') renderUsersList();
+    }
+
+    // ── Data (Supabase) ───────────────────────
+    async function getParticipants() {
+      const { data } = await _supabase
+        .from('participants').select('*').order('date', { ascending: true });
+      return (data || []).map(p => ({
+        id: p.id, name: p.name, phone: p.phone,
+        score: p.score, total: p.total, answers: p.answers,
+        passed: p.passed, giftGiven: p.gift_given, date: p.date
+      }));
+    }
+
+    // ── Stats ─────────────────────────────────
+    async function renderStats() {
+      const data    = await getParticipants();
+      const total   = data.length;
+      const passed  = data.filter(p => p.passed).length;
+      const given   = data.filter(p => p.giftGiven).length;
+      const pending = data.filter(p => p.passed && !p.giftGiven).length;
+      const avg     = total ? (data.reduce((s,p) => s + p.score, 0) / total).toFixed(1) : 0;
+      document.getElementById('stats-grid').innerHTML = `
+        <div class="stat-card"><div class="stat-value">${total}</div><div class="stat-label">Total Participants</div></div>
+        <div class="stat-card"><div class="stat-value">${passed}</div><div class="stat-label">Passed (${total ? Math.round(passed/total*100) : 0}%)</div></div>
+        <div class="stat-card"><div class="stat-value">${pending}</div><div class="stat-label">Gifts Pending</div></div>
+        <div class="stat-card"><div class="stat-value">${given}</div><div class="stat-label">Gifts Given</div></div>
+        <div class="stat-card"><div class="stat-value">${avg}</div><div class="stat-label">Avg Score</div></div>
+      `;
+    }
+
+    // ── Selection ─────────────────────────────
+    let selectedIds = new Set();
+
+    function updateDeleteBar() {
+      const bar = document.getElementById('delete-bar');
+      const cnt = document.getElementById('selected-count');
+      if (selectedIds.size > 0) {
+        bar.classList.add('visible');
+        cnt.textContent = `${selectedIds.size} participant${selectedIds.size > 1 ? 's' : ''} selected`;
+      } else {
+        bar.classList.remove('visible');
+      }
+    }
+
+    function toggleRow(id, checked) {
+      if (checked) selectedIds.add(id); else selectedIds.delete(id);
+      updateDeleteBar();
+      // sync select-all checkbox
+      const allChk = document.getElementById('select-all-chk');
+      const rowChks = document.querySelectorAll('.row-chk[data-id]');
+      if (allChk) allChk.checked = rowChks.length > 0 && [...rowChks].every(c => c.checked);
+    }
+
+    function toggleSelectAll(checked) {
+      document.querySelectorAll('.row-chk[data-id]').forEach(c => {
+        c.checked = checked;
+        const id = Number(c.dataset.id);
+        if (checked) selectedIds.add(id); else selectedIds.delete(id);
+      });
+      updateDeleteBar();
+    }
+
+    function clearSelection() {
+      selectedIds.clear();
+      document.querySelectorAll('.row-chk').forEach(c => c.checked = false);
+      updateDeleteBar();
+    }
+
+    async function deleteSelected() {
+      if (!selectedIds.size) return;
+      if (!confirm(`Delete ${selectedIds.size} selected participant(s)? This cannot be undone.`)) return;
+      await _supabase.from('participants').delete().in('id', [...selectedIds]);
+      selectedIds.clear();
+      renderStats(); renderTable();
+    }
+
+    // ── Table ─────────────────────────────────
+    function setFilter(f, btn) {
+      currentFilter = f;
+      document.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderTable();
+    }
+
+    async function renderTable() {
+      let data = await getParticipants();
+      const srch = (document.getElementById('search-input').value || '').toLowerCase();
+      if (currentFilter === 'passed')       data = data.filter(p => p.passed);
+      if (currentFilter === 'failed')       data = data.filter(p => !p.passed);
+      if (currentFilter === 'gift-pending') data = data.filter(p => p.passed && !p.giftGiven);
+      if (currentFilter === 'gift-given')   data = data.filter(p => p.giftGiven);
+      if (srch) data = data.filter(p =>
+        p.name.toLowerCase().includes(srch) || p.phone.toLowerCase().includes(srch));
+      data = [...data].reverse();
+
+      const tbody = document.getElementById('results-tbody');
+      const empty = document.getElementById('empty-state');
+      if (!data.length) { tbody.innerHTML = ''; empty.style.display = 'block'; return; }
+      empty.style.display = 'none';
+
+      // reset select-all checkbox
+      const allChk = document.getElementById('select-all-chk');
+      if (allChk) allChk.checked = false;
+
+      tbody.innerHTML = data.map((p, i) => {
+        const d   = new Date(p.date);
+        const ds  = d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+        const chk = selectedIds.has(p.id) ? 'checked' : '';
+        let gift  = '<span style="color:rgba(255,255,255,0.2); font-size:0.78rem;">N/A</span>';
+        if (p.passed) gift = p.giftGiven
+          ? `<button class="gift-btn given-undo" onclick="toggleGift(${p.id},true)" title="Click to undo">&#127873; Gift Given</button>`
+          : `<button class="gift-btn not-given"  onclick="toggleGift(${p.id},false)">Give Gift &#127873;</button>`;
+        return `<tr>
+          <td><input type="checkbox" class="row-chk" data-id="${p.id}" ${chk}
+               onchange="toggleRow(${p.id}, this.checked)" /></td>
+          <td style="color:rgba(255,255,255,0.25);">${i+1}</td>
+          <td><strong>${escHtml(p.name)}</strong></td>
+          <td style="font-family:monospace; font-size:0.82rem; color:rgba(255,255,255,0.6);">${escHtml(p.phone)}</td>
+          <td><strong style="color:#00D900;">${p.score}/${p.total}</strong></td>
+          <td>${p.passed
+            ? '<span class="badge badge-pass">&#9989; Passed</span>'
+            : '<span class="badge badge-fail">&#10060; Failed</span>'}</td>
+          <td style="color:rgba(255,255,255,0.35); font-size:0.78rem;">${ds}</td>
+          <td>${gift}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    async function toggleGift(id, currentGiftGiven) {
+      if (currentGiftGiven && !confirm('Undo gift for this participant?')) return;
+      await _supabase.from('participants').update({ gift_given: !currentGiftGiven }).eq('id', id);
+      renderStats(); renderTable();
+    }
+
+    async function clearAll() {
+      if (!confirm('Delete ALL participant data? This cannot be undone.')) return;
+      await _supabase.from('participants').delete().gte('id', 0);
+      renderStats(); renderTable();
+    }
+
+    async function exportCSV() {
+      const data = await getParticipants();
+      if (!data.length) { alert('No data to export.'); return; }
+      const rows = data.map(p =>
+        `"${p.name}","${p.phone}",${p.score},${p.total},${p.passed},${p.giftGiven},"${new Date(p.date).toLocaleString()}"`
+      );
+      const a = Object.assign(document.createElement('a'), {
+        href: URL.createObjectURL(new Blob(
+          ['Name,Phone,Score,Total,Passed,Gift Given,Date\n' + rows.join('\n')],
+          { type: 'text/csv' }
+        )),
+        download: 'quiz-results.csv'
+      });
+      a.click(); URL.revokeObjectURL(a.href);
+    }
+
+    // ── User Management ───────────────────────
+    function createUser() {
+      const username = document.getElementById('new-username').value.trim();
+      const password = document.getElementById('new-password').value;
+      const errEl    = document.getElementById('create-user-error');
+      errEl.style.display = 'none';
+      if (!username)                         { showCUErr('Username is required.'); return; }
+      if (username === SUPERADMIN_USERNAME)  { showCUErr('That username is reserved.'); return; }
+      if (!password || password.length < 4) { showCUErr('Password must be at least 4 characters.'); return; }
+      const admins = getAdmins();
+      if (admins.some(a => a.username === username)) { showCUErr('Username already exists.'); return; }
+      admins.push({ username, password, createdAt: new Date().toISOString() });
+      saveAdmins(admins);
+      document.getElementById('new-username').value = '';
+      document.getElementById('new-password').value = '';
+      renderUsersList();
+    }
+
+    function showCUErr(msg) {
+      const el = document.getElementById('create-user-error');
+      el.textContent = msg; el.style.display = 'block';
+    }
+
+    function deleteUser(username) {
+      if (!confirm(`Delete admin "${username}"?`)) return;
+      saveAdmins(getAdmins().filter(a => a.username !== username));
+      renderUsersList();
+    }
+
+    function openChangePwd(username) {
+      document.getElementById('change-pwd-username').value = username;
+      document.getElementById('change-pwd-new').value      = '';
+      document.getElementById('change-pwd-confirm').value  = '';
+      document.getElementById('change-pwd-error').style.display = 'none';
+      document.getElementById('change-pwd-modal').style.display = 'flex';
+    }
+
+    function doChangePassword() {
+      const username = document.getElementById('change-pwd-username').value;
+      const newPwd   = document.getElementById('change-pwd-new').value;
+      const confirm2 = document.getElementById('change-pwd-confirm').value;
+      const errEl    = document.getElementById('change-pwd-error');
+      if (!newPwd || newPwd.length < 4) {
+        errEl.textContent = 'Min 4 characters.'; errEl.style.display = 'block'; return;
+      }
+      if (newPwd !== confirm2) {
+        errEl.textContent = 'Passwords do not match.'; errEl.style.display = 'block'; return;
+      }
+      if (username === SUPERADMIN_USERNAME) {
+        localStorage.setItem(SUPERADMIN_PWD_KEY, newPwd);
+      } else {
+        const admins = getAdmins();
+        const idx    = admins.findIndex(a => a.username === username);
+        if (idx > -1) { admins[idx].password = newPwd; saveAdmins(admins); }
+      }
+      closeModal('change-pwd-modal'); renderUsersList();
+    }
+
+    function renderUsersList() {
+      const admins  = getAdmins();
+      const isSuper = currentUser && currentUser.role === 'superadmin';
+      let html = `
+        <div class="user-card">
+          <div class="user-info">
+            <div class="user-avatar avatar-super">&#128081;</div>
+            <div>
+              <div class="user-name">${escHtml(SUPERADMIN_USERNAME)}</div>
+              <span class="user-role-tag role-super">Superadmin</span>
+            </div>
+          </div>
+          ${isSuper ? `
+            <button class="btn btn-ghost" style="font-size:0.8rem; padding:7px 14px;"
+                    onclick="openChangePwd('${SUPERADMIN_USERNAME}')">
+              &#128274; Change Password
+            </button>
+          ` : ''}
+        </div>
+      `;
+
+      if (!admins.length)
+        html += `<p style="color:rgba(255,255,255,0.2); font-size:0.85rem; padding:10px 0;">No additional admin accounts yet.</p>`;
+
+      admins.forEach(a => {
+        html += `
+          <div class="user-card">
+            <div class="user-info">
+              <div class="user-avatar avatar-admin">&#128100;</div>
+              <div>
+                <div class="user-name">${escHtml(a.username)}</div>
+                <span class="user-role-tag role-admin">Admin</span>
+              </div>
+            </div>
+            ${isSuper ? `
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn btn-ghost" style="font-size:0.78rem; padding:6px 12px;"
+                        onclick="openChangePwd('${escHtml(a.username)}')">&#128274; Change Pwd</button>
+                <button class="btn btn-ghost" style="font-size:0.78rem; padding:6px 12px; color:#FF6B6B; border-color:rgba(255,107,107,0.3);"
+                        onclick="deleteUser('${escHtml(a.username)}')">&#128465; Delete</button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      });
+
+      document.getElementById('users-list').innerHTML = html;
+      document.getElementById('create-user-area').style.display = isSuper ? 'block' : 'none';
+    }
+
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+    function escHtml(s) {
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    // Auto-refresh every 10s
+    setInterval(() => {
+      if (currentUser && document.getElementById('section-results').classList.contains('active')) {
+        renderStats(); renderTable();
+      }
+    }, 10000);
+
+    // Boot
+    const saved = sessionStorage.getItem('dashboardUser');
+    if (saved) { currentUser = JSON.parse(saved); initDashboard(); }
+  </script>
+</body>
+</html>

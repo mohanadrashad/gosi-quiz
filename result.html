@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GOSI Quiz — Result</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Fixed top bar -->
+  <div class="logo-row" id="top-bar">
+    <img src="logo-white.svg" alt="GOSI" style="height:40px; display:block;">
+    <button class="lang-toggle" onclick="toggleLang()">العربية</button>
+  </div>
+
+  <!-- Multi-color arrow pattern — bottom-left decorative element -->
+  <img class="welcome-pattern" src="pattern.png" alt="" aria-hidden="true" />
+
+  <div class="page-wrap" id="result-wrap"></div>
+
+  <!-- Fixed bottom bar -->
+  <div class="page-footer"></div>
+
+  <script src="questions.js"></script>
+  <script>
+    const lang = localStorage.getItem('quizLang') || 'en';
+    const isAr = lang === 'ar';
+    document.documentElement.dir  = isAr ? 'rtl' : 'ltr';
+    document.documentElement.lang = lang;
+
+    function toggleLang() {
+      localStorage.setItem('quizLang', isAr ? 'en' : 'ar');
+      location.reload();
+    }
+
+    const resultData = sessionStorage.getItem('quizResult');
+    if (!resultData) { window.location.href = 'index.html'; }
+    const result = JSON.parse(resultData);
+
+    // Update lang button label now that DOM is ready
+    document.querySelector('#top-bar .lang-toggle').textContent = isAr ? 'English' : 'العربية';
+    const logoHTML = ``;
+
+    const footerHTML = ``;
+
+    const wrap = document.getElementById('result-wrap');
+
+    if (result.passed) {
+      wrap.innerHTML = `
+        ${logoHTML}
+        <div class="page-title" style="font-size:1.9rem;">${isAr ? 'مبروك!' : 'Congratulations!'}</div>
+        <div class="page-subtitle">${isAr ? 'لقد اجتزت التحدي' : 'You passed the challenge'}</div>
+
+        <div class="result-score">
+          <div>
+            <span class="score-big">${result.score}</span>
+            <span class="score-denom">/${result.total}</span>
+          </div>
+          <div class="score-label">${isAr ? 'إجابات صحيحة' : 'Correct Answers'}</div>
+        </div>
+
+        <div class="result-message success">
+          <div style="font-size:2rem; margin-bottom:10px;">&#127873;</div>
+          <strong style="color:#00D900; font-size:1.05rem;">${isAr ? 'أنت مؤهل للحصول على هدية!' : 'You qualify for a gift!'}</strong><br/><br/>
+          ${isAr
+            ? `أحسنت، <strong>${result.name}</strong>!<br/>
+               أجبت على <strong>${result.score} من ${result.total}</strong> سؤالاً بشكل صحيح.<br/><br/>
+               يرجى التوجه إلى طاولتنا و<strong>إظهار هذه الشاشة</strong> لاستلام هديتك.`
+            : `Well done, <strong>${result.name}</strong>!<br/>
+               You answered <strong>${result.score} out of ${result.total}</strong> questions correctly.<br/><br/>
+               Please go to our stand and <strong>show this screen</strong> to receive your gift.`
+          }
+        </div>
+
+        <a href="index.html" class="btn btn-secondary" style="display:block; text-align:center;">
+          ${isAr ? ' العودة للبداية' : '; Back to Start'}
+        </a>
+        ${footerHTML}
+      `;
+    } else {
+
+      wrap.innerHTML = `
+        ${logoHTML}
+        <div class="page-title" style="font-size:1.9rem; color:rgba(255,255,255,0.75);">${isAr ? 'شكراً لك!' : 'Thank You!'}</div>
+        <div class="page-subtitle">${isAr ? 'إليك نتيجتك' : 'Here is your result'}</div>
+
+        <div class="result-score">
+          <div>
+            <span class="score-big fail-score">${result.score}</span>
+            <span class="score-denom">/${result.total}</span>
+          </div>
+          <div class="score-label">${isAr ? 'إجابات صحيحة' : 'Correct Answers'}</div>
+        </div>
+
+        <div class="result-message fail">
+          ${isAr
+            ? `شكراً لمشاركتك، <strong>${result.name}</strong>.<br/><br/>
+               حصلت على <strong>${result.score} من ${result.total}</strong>.<br/>
+               تحتاج إلى <strong>${PASSING_SCORE} إجابات صحيحة</strong> على الأقل للفوز بهدية.<br/><br/>
+               حظاً أوفر في المرة القادمة! &#127919;`
+            : `Thank you for participating, <strong>${result.name}</strong>.<br/><br/>
+               Your score is <strong>${result.score} out of ${result.total}</strong>.<br/>
+               You need at least <strong>${PASSING_SCORE} correct answers</strong> to win a gift.<br/><br/>
+               Better luck next time! &#127919;`
+          }
+        </div>
+
+        <a href="index.html" class="btn btn-primary" style="display:block; text-align:center;">
+          ${isAr ? 'حاول مجدداً &#9664;' : 'Try Again &nbsp;&#10148;'}
+        </a>
+        ${footerHTML}
+      `;
+    }
+
+    sessionStorage.removeItem('quizResult');
+  </script>
+</body>
+</html>

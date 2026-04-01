@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GOSI Quiz</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Fixed top bar -->
+  <div class="logo-row">
+    <img src="logo-white.svg" alt="GOSI" style="height:40px; display:block;">
+    <button class="lang-toggle" id="lang-btn" onclick="toggleLang()">العربية</button>
+  </div>
+
+  <!-- Multi-color arrow pattern — bottom-left decorative element -->
+  <img class="welcome-pattern" src="pattern.png" alt="" aria-hidden="true" />
+
+  <div class="page-wrap">
+
+    <!-- Page indicator TOP -->
+    <div class="page-indicator" id="page-indicator-top"></div>
+
+    <!-- Progress bar -->
+    <div class="progress-bar-wrap" style="margin-top:8px;">
+      <div class="progress-bar" id="progress-bar"></div>
+    </div>
+    <div class="progress-label" id="progress-label"></div>
+
+    <!-- Questions -->
+    <div id="questions-area"></div>
+
+    <!-- Error -->
+    <div id="error-msg" class="error-box">
+      Please answer all questions on this page before continuing.
+    </div>
+
+    <!-- Navigation -->
+    <div class="nav-buttons">
+      <button class="btn btn-secondary" id="btn-prev" onclick="changePage(-1)" style="display:none;">
+        &larr; Previous
+      </button>
+      <button class="btn btn-primary" id="btn-next" onclick="changePage(1)">
+        Next &nbsp;&#10148;
+      </button>
+      <button class="btn btn-primary" id="btn-submit" onclick="submitQuiz()" style="display:none;">
+        Submit &nbsp;&#10003;
+      </button>
+    </div>
+
+    <!-- Page indicator BOTTOM -->
+    <div class="page-indicator" id="page-indicator-bottom"
+         style="margin-top:16px; color:rgba(255,255,255,0.35); font-size:0.76rem;"></div>
+
+  </div><!-- /page-wrap -->
+
+  <!-- Fixed bottom bar -->
+  <div class="page-footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="questions.js"></script>
+  <script>
+    const lang = localStorage.getItem('quizLang') || 'en';
+    document.documentElement.dir  = lang === 'ar' ? 'rtl' : 'ltr';
+    document.documentElement.lang = lang;
+    document.getElementById('lang-btn').textContent = lang === 'ar' ? 'English' : 'العربية';
+
+    function toggleLang() {
+      localStorage.setItem('quizLang', lang === 'en' ? 'ar' : 'en');
+      location.reload();
+    }
+
+    const sessionData = sessionStorage.getItem('quizSession');
+    if (!sessionData) { window.location.href = 'index.html'; }
+
+    const session    = JSON.parse(sessionData);
+    const total      = QUESTIONS.length;
+    const perPage    = QUESTIONS_PER_PAGE;
+    const totalPages = Math.ceil(total / perPage);
+    let   currentPage = 0;
+
+    const AR_LETTERS = ['أ','ب','ج','د'];
+
+    function getPageQuestions(page) {
+      const start = page * perPage;
+      return QUESTIONS.slice(start, Math.min(start + perPage, total))
+        .map((q, i) => ({ ...q, index: start + i }));
+    }
+
+    function renderPage() {
+      const questions = getPageQuestions(currentPage);
+      const area = document.getElementById('questions-area');
+      const isAr = lang === 'ar';
+      area.innerHTML = '';
+
+      questions.forEach(q => {
+        const saved   = session.answers[q.index];
+        const qText   = isAr && q.textAr    ? q.textAr    : q.text;
+        const qOpts   = isAr && q.optionsAr ? q.optionsAr : q.options;
+        const qNumLbl = isAr
+          ? `السؤال ${q.index + 1} من ${total}`
+          : `Question ${q.index + 1} of ${total}`;
+        const block = document.createElement('div');
+        block.className = 'question-block';
+        block.innerHTML = `
+          <div class="question-number">${qNumLbl}</div>
+          <div class="question-text">${qText}</div>
+          <div class="options">
+            ${qOpts.map((opt, oi) => `
+              <div class="option ${saved === oi ? 'selected' : ''}" id="opt-${q.index}-${oi}"
+                   onclick="selectOption(${q.index}, ${oi})">
+                <input type="radio" name="q${q.index}" id="r${q.index}-${oi}"
+                       value="${oi}" ${saved === oi ? 'checked' : ''} />
+                <label for="r${q.index}-${oi}">${isAr ? AR_LETTERS[oi] : String.fromCharCode(65 + oi)}. ${opt}</label>
+              </div>
+            `).join('')}
+          </div>
+        `;
+        area.appendChild(block);
+      });
+
+      updateProgress();
+      updateButtons();
+      document.getElementById('error-msg').style.display = 'none';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function selectOption(qIndex, optIndex) {
+      session.answers[qIndex] = optIndex;
+      sessionStorage.setItem('quizSession', JSON.stringify(session));
+      getPageQuestions(currentPage).forEach(q => {
+        if (q.index === qIndex) {
+          q.options.forEach((_, oi) => {
+            const el    = document.getElementById(`opt-${qIndex}-${oi}`);
+            const radio = document.getElementById(`r${qIndex}-${oi}`);
+            if (el)    el.classList.toggle('selected', oi === optIndex);
+            if (radio) radio.checked = oi === optIndex;
+          });
+        }
+      });
+    }
+
+    function updateProgress() {
+      const label = lang === 'ar'
+        ? `الصفحة ${currentPage + 1} من ${totalPages}`
+        : `Page ${currentPage + 1} of ${totalPages}`;
+      document.getElementById('progress-bar').style.width          = ((currentPage + 1) / totalPages * 100) + '%';
+      document.getElementById('progress-label').textContent        = label;
+      document.getElementById('page-indicator-top').textContent    = label;
+      document.getElementById('page-indicator-bottom').textContent = label;
+    }
+
+    function updateButtons() {
+      document.getElementById('btn-prev').style.display   = currentPage > 0 ? 'inline-block' : 'none';
+      const isLast = currentPage === totalPages - 1;
+      document.getElementById('btn-next').style.display   = isLast ? 'none' : 'inline-block';
+      document.getElementById('btn-submit').style.display = isLast ? 'inline-block' : 'none';
+      if (lang === 'ar') {
+        document.getElementById('btn-prev').textContent   = 'السابق';
+        document.getElementById('btn-next').textContent   = 'التالي';
+        document.getElementById('btn-submit').textContent = 'إرسال ✓';
+      }
+    }
+
+    function pageAnswered() {
+      return getPageQuestions(currentPage).every(q => session.answers[q.index] !== undefined);
+    }
+
+    const ERR_MSG = lang === 'ar'
+      ? 'يرجى الإجابة على جميع الأسئلة في هذه الصفحة قبل المتابعة.'
+      : 'Please answer all questions on this page before continuing.';
+
+    function changePage(dir) {
+      if (dir === 1 && !pageAnswered()) {
+        const el = document.getElementById('error-msg');
+        el.textContent = ERR_MSG; el.style.display = 'block'; return;
+      }
+      currentPage += dir;
+      renderPage();
+    }
+
+    const _supabase = supabase.createClient(
+      'https://rkhvvugawdkdpsqfxjdb.supabase.co',
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJraHZ2dWdhd2RrZHBzcWZ4amRiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUwMjU3MzUsImV4cCI6MjA5MDYwMTczNX0.l2yyi8u3pqef6Xnc18PYRsM0KA3e-37qW2shpKOAWA0'
+    );
+
+    async function submitQuiz() {
+      if (!pageAnswered()) {
+        const el = document.getElementById('error-msg');
+        el.textContent = ERR_MSG; el.style.display = 'block'; return;
+      }
+      let score = 0;
+      QUESTIONS.forEach((q, i) => { if (session.answers[i] === q.answer) score++; });
+
+      const { data, error } = await _supabase
+        .from('participants')
+        .insert([{
+          name: session.name,
+          phone: session.phone.replace(/\s/g,''),
+          score,
+          total,
+          answers: session.answers,
+          passed: score >= PASSING_SCORE,
+          gift_given: false
+        }])
+        .select()
+        .single();
+
+      if (error) { alert('Error saving result. Please try again.'); return; }
+
+      const result = {
+        id: data.id, name: session.name, phone: session.phone,
+        score, total, answers: session.answers,
+        passed: score >= PASSING_SCORE, giftGiven: false,
+        date: data.date
+      };
+      sessionStorage.setItem('quizResult', JSON.stringify(result));
+      sessionStorage.removeItem('quizSession');
+      window.location.href = 'result.html';
+    }
+
+    renderPage();
+  </script>
+</body>
+</html>
